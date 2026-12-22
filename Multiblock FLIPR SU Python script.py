@@ -16,8 +16,13 @@ def Calc_median(list_data):
     mid = len(list_data)//2
     return (list_data[mid] + list_data[~mid])/2
 def get_HTRF_block(layerName):
-    htrfBlock = {"337/665 A":"665nm", "337/620 B":"620nm",
-        "337 / 665 / 620":"Ratio","calculated":"Interpolated data"}
+    htrfBlock = {"Average":"Average"
+        , "Slope Of Curve":"Slope Of Curve"
+        , "Maximum":"Maximum"
+        , "Area Under Curve":"Area Under Curve"
+        , "Maximum - Minimum":"Maximum - Minimum"
+        , "337/665 A":"665nm", "337/620 B":"620nm"
+        , "337 / 665 / 620":"Ratio","calculated":"Interpolated data"}
     if layerName in htrfBlock.keys():
         return htrfBlock[layerName]
     else:
@@ -46,7 +51,7 @@ def get_plate_parameters (fContents):
     lplate_time = None
     while current_r < len(fContents) :
         if lPlate_Id is None:
-            re_prop = re.search('File = (.*).fmp',','.join(fContents[current_r]))
+            re_prop = re.search('File = (.*).fm.',','.join(fContents[current_r]))
             if re_prop:
         #       logger.info(re_prop.group(1), re_prop.group(2))
                 try:
