@@ -36,12 +36,13 @@ def read_data(data_path):
     file_ext = os.path.splitext(data_path)[1]
     if file_ext in [".xlsx", ".xls"]:
         file_data = StudyUtils.convertExcelToArrayList(File(data_path))
-    elif file_ext == ".csv":
+    elif file_ext in [".csv"]:
         file_data = txt_reader(data_path, "excel")
-    elif file_ext == ".txt":
+    elif file_ext in [".txt",".statAll"]:
         file_data = txt_reader(data_path, "excel-tab")
     else:
-        exit("File format: %s is unsupported" % file_ext)
+        print("File format: " + file_ext + " is unsupported" )
+        file_data = None
     return file_data
 
 def get_plate_parameters (fContents):
@@ -59,7 +60,7 @@ def get_plate_parameters (fContents):
                 except:
                     lPlate_Id = 'Plate ' + str(plate_n)
         if lPlate_date is None:
-            re_prop = re.search('End Date = (.*)',','.join(fContents[current_r]))
+            re_prop = re.search('End Date = (.*?)(?=",|,{2,}|\t|\r|$)', ','.join(fContents[current_r]))
             if re_prop:
         #       logger.info(re_prop.group(1), re_prop.group(2))
                 try:
@@ -67,7 +68,8 @@ def get_plate_parameters (fContents):
                 except:
                     lPlate_date = datetime.datetime.today().strftime('%Y-%m-%d')
         if lplate_time is None:
-            re_prop = re.search('End Time = (.*)',','.join(fContents[current_r]))
+#            re_prop = re.search('End Time = ([^"\t\r\n]*)', ','.join(fContents[current_r]))
+            re_prop = re.search('End Time = (.*?)(?=",|,{2,}|\t|\r|$)', ','.join(fContents[current_r]))
             if re_prop:
         #       logger.info(re_prop.group(1), re_prop.group(2))
                 try:
@@ -96,7 +98,7 @@ properties = results.getExperimentProperties()
 if 'Block identifier' in properties:
     start_regex = properties.get('Block identifier').getPropertyValue()
 else:
-    start_regex = 'Statistic = (.*)' 
+    start_regex = 'Statistic = ?([^,\t\r\n]+)' 
 
 #Get raw data layer on which to calculate plate statistics
 if 'Raw data layer' in properties:
@@ -173,8 +175,7 @@ while current_row < max_row:
         else:
             myplate.addProperty('Plate_Median', str(plateMedian))
             myplate.addProperty('Plate_MAD', str(plateMAD))
-
-        myplate.addProperty('Raw Data Block', block_label)
+        myplate.addProperty('Raw Data Block', get_HTRF_block(block_label))
         myplate.addProperty('Plate End Time', plate_date)
         myplate.addProperty('Source File', plate_id)
         myplate.setName(block_label + "-" + plate_name)
